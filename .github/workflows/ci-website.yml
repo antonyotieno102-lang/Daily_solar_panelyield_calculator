@@ -1,0 +1,65 @@
+
+name: CI Website
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+  workflow_dispatch:
+
+jobs:
+
+  website-test:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc curl
+
+      - name: Run website tests
+        run: bash test-web.sh
+
+      - name: Build Docker image
+        run: |
+          docker build -t solar-yield-calculator:1.0 .
+
+      - name: Start Docker container
+        run: |
+          docker run -d \
+            --name solar-website \
+            -p 127.0.0.1:8000:8000 \
+            solar-yield-calculator:1.0
+
+      - name: Test containerized website
+        run: |
+          curl --retry 10 \
+            --retry-connrefused \
+            --retry-delay 1 \
+            -fs http://localhost:8000/health
+
+          curl -fs \
+            "http://localhost:8000/calculate?power=10&hours=12&exponent=2" |
+            python3 -c 'import json, sys; assert abs(json.load(sys.stdin)["energy"] - 60.0) < 0.01'
+
+      - name: Display container logs
+        if: always()
+        run: docker logs solar-website || true
+
+      - name: Stop Docker container
+        if: always()
+        run: docker rm -f solar-website || true
