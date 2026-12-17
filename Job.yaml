@@ -1,0 +1,16 @@
+
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: solar-yield-job
+spec:
+  backoffLimit: 2
+  template:
+    spec:
+      containers:
+        - name: solar-calculator
+          image: solar-yield-calculator:1.0
+          imagePullPolicy: Never
+          command: ["/app/solar_calculator"]
+          args: ["10", "12", "2"]
+      restartPolicy: Never

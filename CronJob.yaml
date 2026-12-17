@@ -1,0 +1,23 @@
+
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: solar-yield-cron
+spec:
+  schedule: "0 6 * * *"
+  timeZone: "Etc/UTC"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          containers:
+            - name: solar-calculator
+              image: solar-yield-calculator:1.0
+              imagePullPolicy: Never
+              command: ["/app/solar_calculator"]
+              args: ["10", "12", "2"]
+          restartPolicy: Never
