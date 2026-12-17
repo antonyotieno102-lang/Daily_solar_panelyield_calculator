@@ -1,0 +1,33 @@
+
+name: CI - Solar Calculator
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install C compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc
+
+      - name: Run automated tests
+        run: bash test.sh
+
+      - name: Build Docker image
+        run: docker build -t solar-yield-calculator:1.0 .
+
+      - name: Test Docker container
+        run: |
+          docker run --rm solar-yield-calculator:1.0 \
+            /app/solar_calculator 10 12 2 | grep -q "60.00 kWh"
