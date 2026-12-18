@@ -48,6 +48,7 @@ jobs:
       - name: Test containerized website
         run: |
           curl --retry 10 \
+            --retry-all-errors \
             --retry-connrefused \
             --retry-delay 1 \
             -fs http://localhost:8000/health
